@@ -1,43 +1,25 @@
 @{
-    ViewData["Title"] = "Assistant MediBook";
-    var isConfigured = (bool)ViewBag.IsConfigured;
-    var isAuthenticated = (bool)ViewBag.IsAuthenticated;
+    ViewData["Title"] = "FAQ MediBook";
 }
 
 <section class="assistant-page" aria-labelledby="page-title">
     <p class="eyebrow">Aide MediBook</p>
-    <h1 id="page-title">Assistant MediBook</h1>
-    <p class="directory-intro">Posez vos questions sur l'annuaire et la prise de rendez-vous.</p>
-
-    @if (!isConfigured)
-    {
-        <p class="assistant-notice" role="status">
-            L'assistant n'est pas encore configuré. L'administrateur doit définir <code>OpenAI__ApiKey</code> dans l'environnement avant de démarrer l'application.
-        </p>
-    }
+    <h1 id="page-title">FAQ MediBook</h1>
+    <p class="directory-intro">Posez vos questions sur l'annuaire, les comptes et les rendez-vous.</p>
 
     <div class="assistant-disclaimer">
-        Vos questions sont transmises à OpenAI pour générer une réponse. Cet assistant ne remplace pas un professionnel de santé. N'indiquez aucun nom, coordonnées ni renseignement médical personnel. En cas d'urgence, contactez les services d'urgence locaux.
+        Cette FAQ utilise des réponses prédéfinies, sans service externe. Elle ne donne pas de conseil médical et ne remplace pas un professionnel de santé. En cas d'urgence, contactez les services d'urgence locaux.
     </div>
 
-    @if (isConfigured && !isAuthenticated)
-    {
-        <p class="assistant-notice">
-            Connectez-vous ou créez un compte pour utiliser l'assistant.
-            <a asp-area="Identity" asp-page="/Account/Login">Connexion</a> ·
-            <a asp-area="Identity" asp-page="/Account/Register">Inscription</a>
-        </p>
-    }
-
     <div class="assistant-conversation" id="assistant-conversation" aria-live="polite" aria-label="Conversation avec l'assistant">
-        <p class="assistant-bubble assistant-reply">Bonjour ! Je peux vous aider à utiliser l'annuaire et à réserver un rendez-vous. Que souhaitez-vous savoir ?</p>
+        <p class="assistant-bubble assistant-reply">Bonjour ! Je réponds aux questions fréquentes sur l'annuaire, les comptes et les rendez-vous. Mes réponses sont prédéfinies.</p>
     </div>
 
     <form id="assistant-form" asp-controller="Assistant" asp-action="Ask" method="post" class="assistant-form">
         @Html.AntiForgeryToken()
         <label class="sr-only" for="assistant-message">Votre question</label>
         <textarea id="assistant-message" name="Message" maxlength="1000" rows="2" placeholder="Écrivez votre question…" required></textarea>
-        <button type="submit" class="home-action" disabled="@(!isConfigured || !isAuthenticated)">Envoyer</button>
+        <button type="submit" class="home-action">Envoyer</button>
         <span class="assistant-char-count"><span id="assistant-char-count">0</span>/1000</span>
     </form>
 </section>
