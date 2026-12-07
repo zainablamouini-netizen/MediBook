@@ -24,7 +24,7 @@
                asp-controller="Medecins" asp-action="Index">Médecins</a>
             <a class="@(currentController == "Assistant" ? "is-active" : null)"
                aria-current="@(currentController == "Assistant" ? "page" : null)"
-               asp-controller="Assistant" asp-action="Index">Assistant IA</a>
+               asp-controller="Assistant" asp-action="Index">FAQ MediBook</a>
             @if (User.Identity?.IsAuthenticated == true)
             {
                 @if (User.IsInRole("Admin"))
