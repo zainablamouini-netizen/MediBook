@@ -1,0 +1,61 @@
+@model IEnumerable<WebApplication2.Models.RendezVous>
+@{
+    ViewData["Title"] = "Gestion des rendez-vous";
+    var statuses = Enum.GetValues<WebApplication2.Models.StatutRendezVous>();
+}
+
+<section aria-labelledby="admin-title">
+    <p class="eyebrow">Administration</p>
+    <div class="admin-page-heading">
+        <h1 id="admin-title" class="admin-title">Gestion des rendez-vous</h1>
+        <a class="secondary-action" asp-action="Index">Retour au tableau de bord</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <p class="success-message" role="status">@successMessage</p>
+    }
+
+    <div class="table-scroll">
+        <table class="doctor-table admin-table">
+            <thead>
+                <tr><th>Date et heure</th><th>Patient</th><th>Médecin</th><th>Motif</th><th>Statut</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.DateHeure.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@(item.Patient.Email ?? "Compte patient")</td>
+                        <td>Dr @item.Medecin.Prenom @item.Medecin.Nom<br /><small>@item.Medecin.Specialite.Libelle</small></td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Motif) ? "—" : item.Motif)</td>
+                        <td>
+                            <form asp-action="ChangerStatutRendezVous" method="post" class="admin-status-form">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <select name="statut" aria-label="Statut du rendez-vous">
+                                    @foreach (var status in statuses)
+                                    {
+                                        var label = status switch
+                                        {
+                                            WebApplication2.Models.StatutRendezVous.Planifie => "Planifié",
+                                            WebApplication2.Models.StatutRendezVous.Confirme => "Confirmé",
+                                            WebApplication2.Models.StatutRendezVous.Annule => "Annulé",
+                                            WebApplication2.Models.StatutRendezVous.Termine => "Terminé",
+                                            _ => status.ToString()
+                                        };
+                                        <option value="@status" selected="@(item.Statut == status)">@label</option>
+                                    }
+                                </select>
+                                <button type="submit" class="small-action">Mettre à jour</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="admin-empty">Aucun rendez-vous enregistré.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

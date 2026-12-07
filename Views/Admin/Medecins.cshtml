@@ -1,0 +1,52 @@
+@model IEnumerable<WebApplication2.Models.Medecin>
+@{
+    ViewData["Title"] = "Gestion des médecins";
+}
+
+<section aria-labelledby="admin-title">
+    <p class="eyebrow">Administration</p>
+    <div class="admin-page-heading">
+        <h1 id="admin-title" class="admin-title">Gestion des médecins</h1>
+        <a class="home-action" asp-action="MedecinForm">Ajouter un médecin <span aria-hidden="true">+</span></a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <p class="success-message" role="status">@successMessage</p>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <p class="admin-alert" role="alert">@errorMessage</p>
+    }
+
+    <div class="table-scroll">
+        <table class="doctor-table admin-table">
+            <thead>
+                <tr><th>Médecin</th><th>Spécialité</th><th>Cabinet</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var medecin in Model)
+                {
+                    <tr>
+                        <td>Dr @medecin.Prenom @medecin.Nom</td>
+                        <td>@medecin.Specialite.Libelle</td>
+                        <td>@(string.IsNullOrWhiteSpace(medecin.Cabinet) ? "Non précisé" : medecin.Cabinet)</td>
+                        <td>
+                            <div class="admin-row-actions">
+                                <a class="secondary-action" asp-action="MedecinForm" asp-route-id="@medecin.Id">Modifier</a>
+                                <form asp-action="SupprimerMedecin" asp-route-id="@medecin.Id" method="post"
+                                      onsubmit="return confirm('Supprimer cette fiche médecin ?');">
+                                    <button type="submit" class="danger-action">Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="4" class="admin-empty">Aucun médecin enregistré.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

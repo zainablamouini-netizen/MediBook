@@ -1,0 +1,39 @@
+@page
+@model MediBook.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Connexion";
+}
+
+<section class="identity-page">
+    <h1>Connexion patient</h1>
+    <div class="identity-form-row">
+        <div class="identity-form-column">
+            <form id="account" method="post">
+                <h2>Accédez à votre espace MediBook</h2>
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="nom@exemple.fr" />
+                    <label asp-for="Input.Email"></label>
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="Mot de passe" />
+                    <label asp-for="Input.Password"></label>
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+                <div class="checkbox mb-3">
+                    <label asp-for="Input.RememberMe" class="form-label">
+                        <input asp-for="Input.RememberMe" class="form-check-input" />
+                        Se souvenir de moi
+                    </label>
+                </div>
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                <button id="login-submit" type="submit" class="identity-submit">Se connecter</button>
+                <div class="identity-form-links">
+                    <p><a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Créer un compte patient</a></p>
+                    <p><a asp-page="./AdminLogin" asp-route-returnUrl="@Model.ReturnUrl">Connexion administrateur</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

@@ -1,4 +1,41 @@
 @{
     ViewData["Title"] = "Accueil";
 }
-<h1>Bienvenue dans mon projet MVC</h1>
+<section class="home-intro" aria-labelledby="home-title">
+    <div class="home-copy">
+        <p class="eyebrow">L’annuaire MediBook</p>
+        <h1 id="home-title">Trouvez le médecin qui vous convient.</h1>
+        <p class="home-description">
+            Trouvez un médecin, réservez le créneau souhaité et obtenez de l'aide grâce à notre assistant.
+        </p>
+        <div class="home-actions">
+            <a class="home-action" asp-controller="Medecins" asp-action="Index">
+                Trouver un médecin <span aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="secondary-action" asp-controller="Assistant" asp-action="Index">Parler à l'assistant IA</a>
+        </div>
+        <p class="home-note">Les fiches actuellement affichées sont des exemples fictifs.</p>
+    </div>
+    <div class="home-visual">
+        <img src="~/images/home-consultation.svg" asp-append-version="true"
+             alt="Illustration d’une médecin qui échange avec une patiente dans un cabinet." />
+    </div>
+</section>
+
+<section class="home-features" aria-label="Les services MediBook">
+    <article class="home-feature-card">
+        <img src="~/images/home-doctor.svg" asp-append-version="true" alt="" />
+        <h2>Choisissez votre médecin</h2>
+        <p>Parcourez l’annuaire et découvrez les spécialités proposées.</p>
+    </article>
+    <article class="home-feature-card">
+        <img src="~/images/home-calendar.svg" asp-append-version="true" alt="" />
+        <h2>Prenez rendez-vous</h2>
+        <p>Demandez un créneau et retrouvez vos rendez-vous dans votre espace.</p>
+    </article>
+    <article class="home-feature-card">
+        <img src="~/images/home-assistant.svg" asp-append-version="true" alt="" />
+        <h2>Faites-vous accompagner</h2>
+        <p>Obtenez des réponses pratiques grâce à l’assistant MediBook.</p>
+    </article>
+</section>
