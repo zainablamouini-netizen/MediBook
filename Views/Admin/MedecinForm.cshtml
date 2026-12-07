@@ -1,0 +1,46 @@
+@model MediBook.ViewModels.AdminMedecinViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Ajouter un médecin" : "Modifier un médecin";
+}
+
+<section class="form-page admin-form-page" aria-labelledby="admin-title">
+    <p class="eyebrow">Administration des médecins</p>
+    <h1 id="admin-title">@ViewData["Title"]</h1>
+
+    <form asp-action="MedecinForm" method="post" class="appointment-form">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <div class="form-field">
+            <label asp-for="Prenom"></label>
+            <input asp-for="Prenom" autocomplete="given-name" />
+            <span asp-validation-for="Prenom" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Nom"></label>
+            <input asp-for="Nom" autocomplete="family-name" />
+            <span asp-validation-for="Nom" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="SpecialiteId"></label>
+            <select asp-for="SpecialiteId" asp-items="Model.Specialites">
+                <option value="0">Sélectionnez une spécialité</option>
+            </select>
+            <span asp-validation-for="SpecialiteId" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Cabinet"></label>
+            <input asp-for="Cabinet" />
+            <span asp-validation-for="Cabinet" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Telephone"></label>
+            <input asp-for="Telephone" autocomplete="tel" />
+            <span asp-validation-for="Telephone" class="field-error"></span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="home-action">@(isNew ? "Ajouter le médecin" : "Enregistrer les modifications")</button>
+            <a class="secondary-action" asp-action="Medecins">Annuler</a>
+        </div>
+    </form>
+</section>

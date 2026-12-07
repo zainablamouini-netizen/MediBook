@@ -1,0 +1,36 @@
+@model MediBook.ViewModels.AppointmentCreateViewModel
+@{
+    ViewData["Title"] = "Prendre rendez-vous";
+}
+
+<section class="form-page" aria-labelledby="page-title">
+    <p class="eyebrow">Réservation patient</p>
+    <h1 id="page-title">Prendre rendez-vous</h1>
+    <p class="directory-intro">Choisissez un médecin et la date/heure souhaitée. Le créneau doit être libre.</p>
+
+    <form asp-action="Create" method="post" class="appointment-form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <div class="form-field">
+            <label asp-for="MedecinId">Médecin</label>
+            <select asp-for="MedecinId" asp-items="Model.Medecins">
+                <option value="0">Sélectionnez un médecin</option>
+            </select>
+            <span asp-validation-for="MedecinId" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="DateHeure">Date et heure</label>
+            <input asp-for="DateHeure" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+            <span asp-validation-for="DateHeure" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Motif">Motif (facultatif)</label>
+            <textarea asp-for="Motif" rows="3" maxlength="500" placeholder="Évitez d'indiquer des informations médicales sensibles."></textarea>
+            <span asp-validation-for="Motif" class="field-error"></span>
+        </div>
+        <p class="privacy-note">Votre rendez-vous sera enregistré dans votre compte patient. Ne saisissez pas de données médicales sensibles dans le motif.</p>
+        <div class="form-actions">
+            <button type="submit" class="home-action">Confirmer le rendez-vous</button>
+            <a class="secondary-action" asp-controller="Medecins" asp-action="Index">Annuler</a>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,32 @@
+@model MediBook.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Administration";
+}
+
+<section aria-labelledby="admin-title">
+    <p class="eyebrow">Espace sécurisé</p>
+    <h1 id="admin-title" class="admin-title">Administration MediBook</h1>
+    <p class="directory-intro">Gérez les médecins, les rendez-vous et les comptes de la plateforme.</p>
+
+    <div class="admin-stats">
+        <article class="admin-stat"><strong>@Model.MedecinsCount</strong><span>Médecins</span></article>
+        <article class="admin-stat"><strong>@Model.RendezVousCount</strong><span>Rendez-vous</span></article>
+        <article class="admin-stat"><strong>@Model.PatientsCount</strong><span>Patients</span></article>
+        <article class="admin-stat"><strong>@Model.AdministrateursCount</strong><span>Administrateurs</span></article>
+    </div>
+
+    <div class="admin-actions">
+        <a class="admin-action-card" asp-action="Medecins">
+            <strong>Gérer les médecins</strong>
+            <span>Ajouter, modifier ou supprimer les fiches médicales.</span>
+        </a>
+        <a class="admin-action-card" asp-action="RendezVous">
+            <strong>Gérer les rendez-vous</strong>
+            <span>Consulter les réservations et mettre à jour leur statut.</span>
+        </a>
+        <a class="admin-action-card" asp-action="Utilisateurs">
+            <strong>Gérer les utilisateurs</strong>
+            <span>Consulter les comptes et administrer leurs rôles.</span>
+        </a>
+    </div>
+</section>

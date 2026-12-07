@@ -1,0 +1,54 @@
+@model IEnumerable<MediBook.ViewModels.AdminUserListItemViewModel>
+@{
+    ViewData["Title"] = "Gestion des utilisateurs";
+}
+
+<section aria-labelledby="admin-title">
+    <p class="eyebrow">Administration</p>
+    <div class="admin-page-heading">
+        <h1 id="admin-title" class="admin-title">Gestion des utilisateurs</h1>
+        <a class="secondary-action" asp-action="Index">Retour au tableau de bord</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <p class="success-message" role="status">@successMessage</p>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <p class="admin-alert" role="alert">@errorMessage</p>
+    }
+
+    <div class="table-scroll">
+        <table class="doctor-table admin-table">
+            <thead>
+                <tr><th>Nom</th><th>Adresse courriel</th><th>Rôle actuel</th><th>Modifier le rôle</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.NomComplet</td>
+                        <td>@user.Email</td>
+                        <td><span class="specialty-tag">@user.Role</span></td>
+                        <td>
+                            <form asp-action="ChangerRoleUtilisateur" method="post" class="admin-status-form">
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <select name="role" aria-label="Nouveau rôle de @user.Email">
+                                    <option value="Patient" selected="@(user.Role == "Patient")">Patient</option>
+                                    <option value="Admin" selected="@(user.Role == "Admin")">Admin</option>
+                                </select>
+                                <button type="submit" class="small-action">Enregistrer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="4" class="admin-empty">Aucun utilisateur enregistré.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="privacy-note">La suppression des comptes n'est pas proposée afin de préserver l'historique des rendez-vous.</p>
+</section>
