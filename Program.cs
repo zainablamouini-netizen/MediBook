@@ -8,8 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
-builder.Services.AddHttpClient<OpenAiAssistantService>(client =>
-    client.BaseAddress = new Uri("https://api.openai.com/v1/"));
+builder.Services.AddSingleton<LocalFaqAssistantService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("The DefaultConnection connection string is missing.");
 
