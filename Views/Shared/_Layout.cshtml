@@ -1,3 +1,6 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
 <!doctype html>
 <html>
 <head>
@@ -13,12 +16,50 @@
             <span>MediBook</span>
         </a>
         <nav class="site-nav" aria-label="Navigation principale">
-            <a asp-controller="Home" asp-action="Index">Accueil</a>
-            <a class="is-active" aria-current="page" asp-controller="Medecins" asp-action="Index">Médecins</a>
+            <a class="@(currentController == "Home" ? "is-active" : null)"
+               aria-current="@(currentController == "Home" ? "page" : null)"
+               asp-controller="Home" asp-action="Index">Accueil</a>
+            <a class="@(currentController == "Medecins" ? "is-active" : null)"
+               aria-current="@(currentController == "Medecins" ? "page" : null)"
+               asp-controller="Medecins" asp-action="Index">Médecins</a>
+            <a class="@(currentController == "Assistant" ? "is-active" : null)"
+               aria-current="@(currentController == "Assistant" ? "page" : null)"
+               asp-controller="Assistant" asp-action="Index">Assistant IA</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="@(currentController == "Admin" ? "is-active" : null)"
+                       aria-current="@(currentController == "Admin" ? "page" : null)"
+                       asp-controller="Admin" asp-action="Index">Administration</a>
+                }
+                else if (User.IsInRole("Patient"))
+                {
+                    <a class="@(currentController == "RendezVous" ? "is-active" : null)"
+                       aria-current="@(currentController == "RendezVous" ? "page" : null)"
+                       asp-controller="RendezVous" asp-action="Index">Mes rendez-vous</a>
+                }
+                <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="nav-form">
+                    <button type="submit" class="nav-button">Déconnexion</button>
+                </form>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Login">Connexion patient</a>
+                <a asp-area="Identity" asp-page="/Account/Register">Inscription patient</a>
+                <a asp-area="Identity" asp-page="/Account/AdminLogin">Connexion admin</a>
+            }
         </nav>
     </header>
     <main class="page-shell">
         @RenderBody()
     </main>
+    <footer class="site-footer">
+        <div class="site-footer-content">
+            <span>&copy; @DateTime.Now.Year MediBook</span>
+            <span>Tous droits réservés.</span>
+        </div>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,57 @@
+@model IEnumerable<WebApplication2.Models.RendezVous>
+@{
+    ViewData["Title"] = "Mes rendez-vous";
+    var rendezVous = Model.ToList();
+}
+
+<section aria-labelledby="page-title">
+    <div class="directory-heading">
+        <div>
+            <p class="eyebrow">Votre espace patient</p>
+            <h1 id="page-title">Mes rendez-vous</h1>
+            <p class="directory-intro">Retrouvez les rendez-vous que vous avez réservés.</p>
+        </div>
+        <a class="home-action" asp-controller="Medecins" asp-action="Index">Prendre rendez-vous <span aria-hidden="true">&#8594;</span></a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <p class="success-message" role="status">@successMessage</p>
+    }
+
+    @if (rendezVous.Count == 0)
+    {
+        <div class="appointment-empty">
+            <strong>Vous n'avez pas encore de rendez-vous.</strong>
+            <p>Consultez l'annuaire pour choisir un médecin et un créneau.</p>
+            <a class="appointment-link" asp-controller="Medecins" asp-action="Index">Voir les médecins <span aria-hidden="true">&#8594;</span></a>
+        </div>
+    }
+    else
+    {
+        <div class="appointment-list">
+            @foreach (var item in rendezVous)
+            {
+                <article class="appointment-card">
+                    <div>
+                        <p class="eyebrow">@item.DateHeure.ToString("dddd d MMMM yyyy à HH:mm", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</p>
+                        <h2>Dr @item.Medecin.Prenom @item.Medecin.Nom</h2>
+                        <p>@item.Medecin.Specialite.Libelle</p>
+                        @if (!string.IsNullOrWhiteSpace(item.Motif))
+                        {
+                            <p class="appointment-reason">@item.Motif</p>
+                        }
+                    </div>
+                    <span class="appointment-status">@(item.Statut switch
+                    {
+                        WebApplication2.Models.StatutRendezVous.Planifie => "Planifié",
+                        WebApplication2.Models.StatutRendezVous.Confirme => "Confirmé",
+                        WebApplication2.Models.StatutRendezVous.Annule => "Annulé",
+                        WebApplication2.Models.StatutRendezVous.Termine => "Terminé",
+                        _ => item.Statut.ToString()
+                    })</span>
+                </article>
+            }
+        </div>
+    }
+</section>

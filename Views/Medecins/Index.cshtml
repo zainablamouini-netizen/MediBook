@@ -12,9 +12,9 @@
 <section aria-labelledby="page-title">
     <div class="directory-heading">
         <div>
-            <p class="eyebrow">Votre parcours de soins</p>
+            <p class="eyebrow">L’annuaire MediBook</p>
             <h1 id="page-title">Trouver un médecin</h1>
-            <p class="directory-intro">Consultez les praticiens et leurs spécialités pour préparer votre rendez-vous.</p>
+            <p class="directory-intro">Recherchez par nom, spécialité ou ville. Les fiches présentées sont des exemples fictifs.</p>
         </div>
         <div class="total-count" aria-label="Nombre de médecins">
             <strong>@doctors.Count</strong>
@@ -66,7 +66,10 @@
                 {
                     @foreach (var medecin in doctors)
                     {
-                        var initials = string.Concat(medecin.Prenom.Take(1), medecin.Nom.Take(1)).ToUpperInvariant();
+                        var initials = new string(new[] { medecin.Prenom, medecin.Nom }
+                            .Where(nom => !string.IsNullOrWhiteSpace(nom))
+                            .Select(nom => char.ToUpperInvariant(nom.Trim()[0]))
+                            .ToArray());
                         var searchText = $"{medecin.Nom} {medecin.Prenom} {medecin.Specialite.Libelle} {medecin.Cabinet}";
                         <tr data-doctor-row data-search="@searchText" data-specialty="@medecin.Specialite.Libelle">
                             <td>
@@ -74,7 +77,10 @@
                                     <span class="doctor-initials" aria-hidden="true">@initials</span>
                                     <span>
                                         <strong>Dr @medecin.Prenom @medecin.Nom</strong>
-                                        <small>@medecin.Telephone</small>
+                                        @if (!string.IsNullOrWhiteSpace(medecin.Telephone))
+                                        {
+                                            <small>@medecin.Telephone</small>
+                                        }
                                     </span>
                                 </div>
                             </td>

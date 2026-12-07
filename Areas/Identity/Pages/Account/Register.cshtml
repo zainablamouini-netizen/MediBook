@@ -1,0 +1,38 @@
+@page
+@model MediBook.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Inscription";
+}
+
+<section class="identity-page">
+    <h1>Créer un compte patient</h1>
+    <div class="identity-form-row">
+        <div class="identity-form-column">
+            <form id="registerForm" method="post">
+                <h2>Inscription MediBook</h2>
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="nom@exemple.fr" />
+                    <label asp-for="Input.Email"></label>
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="Mot de passe" />
+                    <label asp-for="Input.Password"></label>
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Confirmer le mot de passe" />
+                    <label asp-for="Input.ConfirmPassword"></label>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                </div>
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                <button id="registerSubmit" type="submit" class="identity-submit">Créer mon compte patient</button>
+                <div class="identity-form-links">
+                    <p>Vous avez déjà un compte ? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Se connecter</a></p>
+                    <p>Les comptes administrateur se connectent sur la <a asp-page="./AdminLogin">page dédiée</a>.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

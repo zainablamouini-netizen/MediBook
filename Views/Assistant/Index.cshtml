@@ -1,0 +1,102 @@
+@{
+    ViewData["Title"] = "Assistant MediBook";
+    var isConfigured = (bool)ViewBag.IsConfigured;
+    var isAuthenticated = (bool)ViewBag.IsAuthenticated;
+}
+
+<section class="assistant-page" aria-labelledby="page-title">
+    <p class="eyebrow">Aide MediBook</p>
+    <h1 id="page-title">Assistant MediBook</h1>
+    <p class="directory-intro">Posez vos questions sur l'annuaire et la prise de rendez-vous.</p>
+
+    @if (!isConfigured)
+    {
+        <p class="assistant-notice" role="status">
+            L'assistant n'est pas encore configuré. L'administrateur doit définir <code>OpenAI__ApiKey</code> dans l'environnement avant de démarrer l'application.
+        </p>
+    }
+
+    <div class="assistant-disclaimer">
+        Vos questions sont transmises à OpenAI pour générer une réponse. Cet assistant ne remplace pas un professionnel de santé. N'indiquez aucun nom, coordonnées ni renseignement médical personnel. En cas d'urgence, contactez les services d'urgence locaux.
+    </div>
+
+    @if (isConfigured && !isAuthenticated)
+    {
+        <p class="assistant-notice">
+            Connectez-vous ou créez un compte pour utiliser l'assistant.
+            <a asp-area="Identity" asp-page="/Account/Login">Connexion</a> ·
+            <a asp-area="Identity" asp-page="/Account/Register">Inscription</a>
+        </p>
+    }
+
+    <div class="assistant-conversation" id="assistant-conversation" aria-live="polite" aria-label="Conversation avec l'assistant">
+        <p class="assistant-bubble assistant-reply">Bonjour ! Je peux vous aider à utiliser l'annuaire et à réserver un rendez-vous. Que souhaitez-vous savoir ?</p>
+    </div>
+
+    <form id="assistant-form" asp-controller="Assistant" asp-action="Ask" method="post" class="assistant-form">
+        @Html.AntiForgeryToken()
+        <label class="sr-only" for="assistant-message">Votre question</label>
+        <textarea id="assistant-message" name="Message" maxlength="1000" rows="2" placeholder="Écrivez votre question…" required></textarea>
+        <button type="submit" class="home-action" disabled="@(!isConfigured || !isAuthenticated)">Envoyer</button>
+        <span class="assistant-char-count"><span id="assistant-char-count">0</span>/1000</span>
+    </form>
+</section>
+
+<script>
+    const form = document.getElementById("assistant-form");
+    const messageInput = document.getElementById("assistant-message");
+    const conversation = document.getElementById("assistant-conversation");
+    const submitButton = form.querySelector("button[type='submit']");
+    const charCount = document.getElementById("assistant-char-count");
+    const antiForgeryToken = form.querySelector("input[name='__RequestVerificationToken']").value;
+
+    function addMessage(text, className) {
+        const message = document.createElement("p");
+        message.className = `assistant-bubble ${className}`;
+        message.textContent = text;
+        conversation.appendChild(message);
+        message.scrollIntoView({ block: "nearest" });
+        return message;
+    }
+
+    messageInput.addEventListener("input", () => {
+        charCount.textContent = messageInput.value.length;
+    });
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const message = messageInput.value.trim();
+        if (!message || submitButton.disabled) return;
+
+        addMessage(message, "assistant-question");
+        messageInput.value = "";
+        charCount.textContent = "0";
+        submitButton.disabled = true;
+        const pending = addMessage("Je prépare une réponse…", "assistant-reply assistant-pending");
+
+        try {
+            const body = new URLSearchParams(new FormData(form));
+            body.set("Message", message);
+            const response = await fetch(form.action, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                    "RequestVerificationToken": antiForgeryToken
+                },
+                body
+            });
+            const result = await response.json();
+            pending.remove();
+            if (!response.ok) {
+                addMessage(result.error || "Une erreur est survenue. Veuillez réessayer.", "assistant-reply assistant-error");
+                return;
+            }
+            addMessage(result.answer, "assistant-reply");
+        } catch {
+            pending.remove();
+            addMessage("Impossible de joindre l'assistant. Vérifiez votre connexion puis réessayez.", "assistant-reply assistant-error");
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+</script>
