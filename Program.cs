@@ -44,7 +44,7 @@ using (var scope = app.Services.CreateScope())
     await dbContext.Database.MigrateAsync();
 
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-    foreach (var roleName in new[] { "Admin", "Patient" })
+    foreach (var roleName in new[] { "Admin", "Patient", "Medecin" })
     {
         if (!await roleManager.RoleExistsAsync(roleName))
         {

@@ -30,18 +30,16 @@ public class RendezVousController(AppDbContext context) : Controller
     public async Task<IActionResult> Create(int? medecinId)
     {
         var model = new AppointmentCreateViewModel();
-        await PopulateMedecinsAsync(model);
-
         if (medecinId.HasValue)
         {
-            if (!model.Medecins.Any(item => item.Value == medecinId.Value.ToString()))
+            if (!await context.Medecins.AnyAsync(medecin => medecin.Id == medecinId.Value))
             {
                 return NotFound();
             }
-
-            model.MedecinId = medecinId.Value;
         }
 
+        model.MedecinId = medecinId;
+        await PopulateCreneauxAsync(model);
         return View(model);
     }
 
@@ -49,28 +47,40 @@ public class RendezVousController(AppDbContext context) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(AppointmentCreateViewModel model)
     {
-        if (model.DateHeure.HasValue && model.DateHeure.Value <= DateTime.Now)
-        {
-            ModelState.AddModelError(nameof(model.DateHeure), "La date et l'heure doivent être dans le futur.");
-        }
-
-        var medecinExists = await context.Medecins.AnyAsync(medecin => medecin.Id == model.MedecinId);
-        if (!medecinExists)
+        if (model.MedecinId.HasValue
+            && !await context.Medecins.AnyAsync(medecin => medecin.Id == model.MedecinId.Value))
         {
             ModelState.AddModelError(nameof(model.MedecinId), "Le médecin sélectionné n'existe pas.");
         }
 
+        var creneau = await context.CreneauxMedecin
+            .Include(item => item.Medecin)
+            .FirstOrDefaultAsync(item =>
+                item.Id == model.CreneauId
+                && item.DateHeure > DateTime.Now
+                && (!model.MedecinId.HasValue || item.MedecinId == model.MedecinId.Value)
+                && !context.RendezVous.Any(rendezVous =>
+                    rendezVous.CreneauId == item.Id
+                    && rendezVous.Statut != StatutRendezVous.Annule));
+        if (creneau is null)
+        {
+            ModelState.AddModelError(
+                nameof(model.CreneauId),
+                "Ce créneau n'est plus disponible. Veuillez en choisir un autre.");
+        }
+
         if (!ModelState.IsValid)
         {
-            await PopulateMedecinsAsync(model);
+            await PopulateCreneauxAsync(model);
             return View(model);
         }
 
         var rendezVous = new RendezVous
         {
             PatientId = User.FindFirstValue(ClaimTypes.NameIdentifier)!,
-            MedecinId = model.MedecinId,
-            DateHeure = model.DateHeure!.Value,
+            MedecinId = creneau!.MedecinId,
+            CreneauId = creneau.Id,
+            DateHeure = creneau.DateHeure,
             Motif = string.IsNullOrWhiteSpace(model.Motif) ? null : model.Motif.Trim()
         };
 
@@ -88,7 +98,7 @@ public class RendezVousController(AppDbContext context) : Controller
         {
             context.Entry(rendezVous).State = EntityState.Detached;
             ModelState.AddModelError(string.Empty, "Ce créneau vient d'être réservé. Veuillez en choisir un autre.");
-            await PopulateMedecinsAsync(model);
+            await PopulateCreneauxAsync(model);
             return View(model);
         }
 
@@ -96,15 +106,27 @@ public class RendezVousController(AppDbContext context) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task PopulateMedecinsAsync(AppointmentCreateViewModel model)
+    private async Task PopulateCreneauxAsync(AppointmentCreateViewModel model)
     {
-        model.Medecins = await context.Medecins
-            .OrderBy(medecin => medecin.Nom)
-            .ThenBy(medecin => medecin.Prenom)
-            .Select(medecin => new SelectListItem
+        var query = context.CreneauxMedecin
+            .Include(creneau => creneau.Medecin)
+            .Where(creneau =>
+                creneau.DateHeure > DateTime.Now
+                && !context.RendezVous.Any(rendezVous =>
+                    rendezVous.CreneauId == creneau.Id
+                    && rendezVous.Statut != StatutRendezVous.Annule));
+
+        if (model.MedecinId.HasValue)
+        {
+            query = query.Where(creneau => creneau.MedecinId == model.MedecinId.Value);
+        }
+
+        model.Creneaux = await query
+            .OrderBy(creneau => creneau.DateHeure)
+            .Select(creneau => new SelectListItem
             {
-                Value = medecin.Id.ToString(),
-                Text = $"Dr {medecin.Prenom} {medecin.Nom}"
+                Value = creneau.Id.ToString(),
+                Text = $"Dr {creneau.Medecin.Prenom} {creneau.Medecin.Nom} — {creneau.DateHeure:dd/MM/yyyy HH:mm}"
             })
             .ToListAsync();
     }

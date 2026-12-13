@@ -3,18 +3,18 @@
 }
 <section class="home-intro" aria-labelledby="home-title">
     <div class="home-copy">
-        <p class="eyebrow">L’annuaire MediBook</p>
-        <h1 id="home-title">Trouvez le médecin qui vous convient.</h1>
+        <p class="eyebrow">Votre parcours santé, simplement</p>
+        <h1 id="home-title">Un rendez-vous médical, sans parcours compliqué.</h1>
         <p class="home-description">
-            Trouvez un médecin, réservez le créneau souhaité et obtenez de l'aide grâce à notre assistant.
+            Parcourez l’annuaire, choisissez un créneau proposé par le médecin et retrouvez vos réservations dans votre espace.
         </p>
         <div class="home-actions">
             <a class="home-action" asp-controller="Medecins" asp-action="Index">
                 Trouver un médecin <span aria-hidden="true">&#8594;</span>
             </a>
-            <a class="secondary-action" asp-controller="Assistant" asp-action="Index">Consulter la FAQ MediBook</a>
+            <a class="secondary-action" asp-controller="Assistant" asp-action="Index">Une question ? Consultez la FAQ</a>
         </div>
-        <p class="home-note">Les fiches actuellement affichées sont des exemples fictifs.</p>
+        <p class="home-note">Prenez le temps de choisir le praticien qui vous convient.</p>
     </div>
     <div class="home-visual">
         <img src="~/images/home-consultation.svg" asp-append-version="true"
@@ -22,20 +22,27 @@
     </div>
 </section>
 
-<section class="home-features" aria-label="Les services MediBook">
+<section class="home-features" aria-labelledby="home-steps-title">
+    <div class="home-features-heading">
+        <p class="eyebrow">Comment ça marche ?</p>
+        <h2 id="home-steps-title">Trois étapes, à votre rythme.</h2>
+    </div>
     <article class="home-feature-card">
         <img src="~/images/home-doctor.svg" asp-append-version="true" alt="" />
-        <h2>Choisissez votre médecin</h2>
-        <p>Parcourez l’annuaire et découvrez les spécialités proposées.</p>
+        <span class="step-number">01</span>
+        <h3>Choisissez un médecin</h3>
+        <p>Comparez les spécialités et les informations du cabinet pour trouver un praticien adapté.</p>
     </article>
     <article class="home-feature-card">
         <img src="~/images/home-calendar.svg" asp-append-version="true" alt="" />
-        <h2>Prenez rendez-vous</h2>
-        <p>Demandez un créneau et retrouvez vos rendez-vous dans votre espace.</p>
+        <span class="step-number">02</span>
+        <h3>Choisissez un créneau</h3>
+        <p>Réservez simplement l’un des horaires proposés par le médecin.</p>
     </article>
     <article class="home-feature-card">
         <img src="~/images/home-assistant.svg" asp-append-version="true" alt="" />
-        <h2>Faites-vous accompagner</h2>
-        <p>Obtenez des réponses pratiques grâce à l’assistant MediBook.</p>
+        <span class="step-number">03</span>
+        <h3>Gardez le fil</h3>
+        <p>Retrouvez le statut de vos rendez-vous depuis votre espace patient.</p>
     </article>
 </section>

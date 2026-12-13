@@ -223,6 +223,26 @@ namespace MediBook.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("WebApplication2.Models.CreneauMedecin", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DateHeure")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MedecinId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedecinId", "DateHeure")
+                        .IsUnique();
+
+                    b.ToTable("CreneauxMedecin");
+                });
+
             modelBuilder.Entity("WebApplication2.Models.Medecin", b =>
                 {
                     b.Property<int>("Id")
@@ -248,9 +268,15 @@ namespace MediBook.Migrations
                     b.Property<string>("Telephone")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("SpecialiteId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Medecins");
                 });
@@ -259,6 +285,9 @@ namespace MediBook.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("CreneauId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("DateHeure")
@@ -280,10 +309,15 @@ namespace MediBook.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreneauId")
+                        .IsUnique()
+                        .HasFilter("\"CreneauId\" IS NOT NULL");
+
                     b.HasIndex("PatientId");
 
                     b.HasIndex("MedecinId", "DateHeure")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"Statut\" <> 'Annule'");
 
                     b.ToTable("RendezVous");
                 });
@@ -354,6 +388,17 @@ namespace MediBook.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("WebApplication2.Models.CreneauMedecin", b =>
+                {
+                    b.HasOne("WebApplication2.Models.Medecin", "Medecin")
+                        .WithMany("Creneaux")
+                        .HasForeignKey("MedecinId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medecin");
+                });
+
             modelBuilder.Entity("WebApplication2.Models.Medecin", b =>
                 {
                     b.HasOne("WebApplication2.Models.Specialite", "Specialite")
@@ -362,11 +407,23 @@ namespace MediBook.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("WebApplication2.Models.ApplicationUser", "User")
+                        .WithOne()
+                        .HasForeignKey("WebApplication2.Models.Medecin", "UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Specialite");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("WebApplication2.Models.RendezVous", b =>
                 {
+                    b.HasOne("WebApplication2.Models.CreneauMedecin", "Creneau")
+                        .WithMany()
+                        .HasForeignKey("CreneauId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("WebApplication2.Models.Medecin", "Medecin")
                         .WithMany("RendezVous")
                         .HasForeignKey("MedecinId")
@@ -378,6 +435,8 @@ namespace MediBook.Migrations
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Creneau");
 
                     b.Navigation("Medecin");
 
@@ -391,6 +450,8 @@ namespace MediBook.Migrations
 
             modelBuilder.Entity("WebApplication2.Models.Medecin", b =>
                 {
+                    b.Navigation("Creneaux");
+
                     b.Navigation("RendezVous");
                 });
 

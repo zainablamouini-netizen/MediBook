@@ -25,19 +25,21 @@
             <a class="@(currentController == "Assistant" ? "is-active" : null)"
                aria-current="@(currentController == "Assistant" ? "page" : null)"
                asp-controller="Assistant" asp-action="Index">FAQ MediBook</a>
+        </nav>
+        <div class="header-actions">
             @if (User.Identity?.IsAuthenticated == true)
             {
-                @if (User.IsInRole("Admin"))
+                if (User.IsInRole("Admin"))
                 {
-                    <a class="@(currentController == "Admin" ? "is-active" : null)"
-                       aria-current="@(currentController == "Admin" ? "page" : null)"
-                       asp-controller="Admin" asp-action="Index">Administration</a>
+                    <a class="header-login" asp-controller="Admin" asp-action="Index">Administration</a>
                 }
                 else if (User.IsInRole("Patient"))
                 {
-                    <a class="@(currentController == "RendezVous" ? "is-active" : null)"
-                       aria-current="@(currentController == "RendezVous" ? "page" : null)"
-                       asp-controller="RendezVous" asp-action="Index">Mes rendez-vous</a>
+                    <a class="header-login" asp-controller="RendezVous" asp-action="Index">Mes rendez-vous</a>
+                }
+                else if (User.IsInRole("Medecin"))
+                {
+                    <a class="header-login" asp-controller="EspaceMedecin" asp-action="Index">Espace médecin</a>
                 }
                 <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="nav-form">
                     <button type="submit" class="nav-button">Déconnexion</button>
@@ -45,19 +47,49 @@
             }
             else
             {
-                <a asp-area="Identity" asp-page="/Account/Login">Connexion patient</a>
-                <a asp-area="Identity" asp-page="/Account/Register">Inscription patient</a>
-                <a asp-area="Identity" asp-page="/Account/AdminLogin">Connexion admin</a>
+                <a class="header-login" asp-area="Identity" asp-page="/Account/Login">Connexion</a>
+                <a class="header-register" asp-area="Identity" asp-page="/Account/Register">Créer un compte</a>
+                <details class="professional-menu">
+                    <summary>Professionnels</summary>
+                    <div class="professional-menu-links">
+                        <a asp-area="Identity" asp-page="/Account/DoctorRegister">Créer un espace médecin</a>
+                        <a asp-area="Identity" asp-page="/Account/Login">Connexion médecin</a>
+                        <a asp-area="Identity" asp-page="/Account/AdminLogin">Connexion administration</a>
+                    </div>
+                </details>
             }
-        </nav>
+        </div>
     </header>
     <main class="page-shell">
         @RenderBody()
     </main>
     <footer class="site-footer">
-        <div class="site-footer-content">
-            <span>&copy; @DateTime.Now.Year MediBook</span>
-            <span>Tous droits réservés.</span>
+        <div class="site-footer-inner">
+            <div class="footer-about">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">m</span>
+                    <span>MediBook</span>
+                </a>
+                <p>Un parcours plus simple pour trouver un médecin et organiser vos rendez-vous.</p>
+            </div>
+            <nav class="footer-links" aria-label="Liens utiles">
+                <div>
+                    <strong>Pour les patients</strong>
+                    <a asp-controller="Medecins" asp-action="Index">Trouver un médecin</a>
+                    <a asp-controller="RendezVous" asp-action="Index">Mes rendez-vous</a>
+                    <a asp-controller="Assistant" asp-action="Index">Questions fréquentes</a>
+                </div>
+                <div>
+                    <strong>Pour les professionnels</strong>
+                    <a asp-area="Identity" asp-page="/Account/DoctorRegister">Créer un espace médecin</a>
+                    <a asp-area="Identity" asp-page="/Account/Login">Connexion médecin</a>
+                    <a asp-area="Identity" asp-page="/Account/AdminLogin">Administration</a>
+                </div>
+            </nav>
+            <div class="site-footer-bottom">
+                <span>&copy; @DateTime.Now.Year MediBook</span>
+                <span>Les profils médecin inscrits ne sont pas vérifiés.</span>
+            </div>
         </div>
     </footer>
     @await RenderSectionAsync("Scripts", required: false)

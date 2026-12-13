@@ -4,23 +4,28 @@
 }
 
 <section class="form-page" aria-labelledby="page-title">
-    <p class="eyebrow">Réservation patient</p>
-    <h1 id="page-title">Prendre rendez-vous</h1>
-    <p class="directory-intro">Choisissez un médecin et la date/heure souhaitée. Le créneau doit être libre.</p>
+    <div class="appointment-heading">
+        <div>
+            <p class="eyebrow">Réservation patient</p>
+            <h1 id="page-title">Prendre rendez-vous</h1>
+            <p class="directory-intro">Choisissez un créneau proposé par le médecin. Vous pourrez retrouver la demande dans votre espace.</p>
+        </div>
+        <img src="~/images/home-calendar.svg" asp-append-version="true" alt="" />
+    </div>
 
     <form asp-action="Create" method="post" class="appointment-form">
         <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <input asp-for="MedecinId" type="hidden" />
         <div class="form-field">
-            <label asp-for="MedecinId">Médecin</label>
-            <select asp-for="MedecinId" asp-items="Model.Medecins">
-                <option value="0">Sélectionnez un médecin</option>
+            <label asp-for="CreneauId">Médecin et créneau disponible</label>
+            <select asp-for="CreneauId" asp-items="Model.Creneaux">
+                <option value="0">Sélectionnez un créneau</option>
             </select>
-            <span asp-validation-for="MedecinId" class="field-error"></span>
-        </div>
-        <div class="form-field">
-            <label asp-for="DateHeure">Date et heure</label>
-            <input asp-for="DateHeure" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
-            <span asp-validation-for="DateHeure" class="field-error"></span>
+            <span asp-validation-for="CreneauId" class="field-error"></span>
+            @if (Model.Creneaux.Count == 0)
+            {
+                <p class="field-error">Aucun créneau n'est actuellement disponible. Revenez plus tard.</p>
+            }
         </div>
         <div class="form-field">
             <label asp-for="Motif">Motif (facultatif)</label>

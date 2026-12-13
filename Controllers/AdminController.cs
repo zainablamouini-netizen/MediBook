@@ -49,7 +49,6 @@ public class AdminController(
             {
                 return NotFound();
             }
-
             model = new AdminMedecinViewModel
             {
                 Id = medecin.Id,
@@ -97,12 +96,44 @@ public class AdminController(
         medecin.Cabinet = string.IsNullOrWhiteSpace(model.Cabinet) ? null : model.Cabinet.Trim();
         medecin.SpecialiteId = model.SpecialiteId;
 
+        ApplicationUser? linkedUser = null;
+        if (medecin.UserId is not null)
+        {
+            linkedUser = await userManager.FindByIdAsync(medecin.UserId);
+            if (linkedUser is null)
+            {
+                logger.LogError("Doctor profile {DoctorId} references missing user {UserId}.", medecin.Id, medecin.UserId);
+                return NotFound();
+            }
+
+            linkedUser.Nom = medecin.Nom;
+            linkedUser.Prenom = medecin.Prenom;
+            linkedUser.Telephone = medecin.Telephone;
+        }
+
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        if (linkedUser is not null)
+        {
+            var updateResult = await userManager.UpdateAsync(linkedUser);
+            if (!updateResult.Succeeded)
+            {
+                await transaction.RollbackAsync();
+                logger.LogError(
+                    "Could not update linked doctor account {UserId}: {Errors}",
+                    linkedUser.Id,
+                    string.Join("; ", updateResult.Errors.Select(error => error.Description)));
+                TempData["ErrorMessage"] = "Les informations du profil n'ont pas pu être mises à jour.";
+                return RedirectToAction(nameof(Medecins));
+            }
+        }
+
         if (model.Id == 0)
         {
             context.Medecins.Add(medecin);
         }
 
         await context.SaveChangesAsync();
+        await transaction.CommitAsync();
         TempData["SuccessMessage"] = model.Id == 0
             ? "Le médecin a été ajouté."
             : "Les informations du médecin ont été mises à jour.";
@@ -117,6 +148,12 @@ public class AdminController(
         if (medecin is null)
         {
             return NotFound();
+        }
+
+        if (medecin.UserId is not null)
+        {
+            TempData["ErrorMessage"] = "Un médecin disposant d'un compte ne peut pas être supprimé depuis l'administration.";
+            return RedirectToAction(nameof(Medecins));
         }
 
         if (await context.RendezVous.AnyAsync(rendezVous => rendezVous.MedecinId == id))
@@ -168,7 +205,23 @@ public class AdminController(
             return NotFound();
         }
 
+        if (statut != StatutRendezVous.Annule
+            && await context.RendezVous.AnyAsync(autre =>
+                autre.Id != rendezVous.Id
+                && autre.MedecinId == rendezVous.MedecinId
+                && autre.DateHeure == rendezVous.DateHeure
+                && autre.Statut != StatutRendezVous.Annule))
+        {
+            TempData["ErrorMessage"] = "Un autre rendez-vous réserve déjà ce créneau.";
+            return RedirectToAction(nameof(RendezVous));
+        }
+
         rendezVous.Statut = statut;
+        if (statut == StatutRendezVous.Annule)
+        {
+            rendezVous.CreneauId = null;
+        }
+
         await context.SaveChangesAsync();
         TempData["SuccessMessage"] = "Le statut du rendez-vous a été mis à jour.";
         return RedirectToAction(nameof(RendezVous));
@@ -186,7 +239,9 @@ public class AdminController(
             var roles = await userManager.GetRolesAsync(user);
             var role = roles.Contains("Admin")
                 ? "Admin"
-                : roles.Contains("Patient") ? "Patient" : "Sans rôle";
+                : roles.Contains("Medecin")
+                    ? "Médecin"
+                    : roles.Contains("Patient") ? "Patient" : "Sans rôle";
             var name = string.Join(" ", new[] { user.Prenom, user.Nom }.Where(value => !string.IsNullOrWhiteSpace(value)));
             items.Add(new AdminUserListItemViewModel(
                 user.Id,
@@ -202,7 +257,7 @@ public class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChangerRoleUtilisateur(string id, string role)
     {
-        if (role is not ("Admin" or "Patient"))
+        if (role is not ("Admin" or "Patient" or "Medecin"))
         {
             return BadRequest();
         }
@@ -217,6 +272,13 @@ public class AdminController(
         if (user is null)
         {
             return NotFound();
+        }
+
+        if (role == "Medecin"
+            && !await context.Medecins.AnyAsync(medecin => medecin.UserId == user.Id))
+        {
+            TempData["ErrorMessage"] = "Un profil médecin doit être créé avant d'attribuer ce rôle.";
+            return RedirectToAction(nameof(Utilisateurs));
         }
 
         var existingRoles = await userManager.GetRolesAsync(user);

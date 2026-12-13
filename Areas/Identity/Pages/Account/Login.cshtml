@@ -5,7 +5,7 @@
 }
 
 <section class="identity-page">
-    <h1>Connexion patient</h1>
+    <h1>Connexion patient ou médecin</h1>
     <div class="identity-form-row">
         <div class="identity-form-column">
             <form id="account" method="post">
@@ -31,6 +31,7 @@
                 <button id="login-submit" type="submit" class="identity-submit">Se connecter</button>
                 <div class="identity-form-links">
                     <p><a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Créer un compte patient</a></p>
+                    <p><a asp-page="./DoctorRegister" asp-route-returnUrl="@Model.ReturnUrl">Créer un compte médecin</a></p>
                     <p><a asp-page="./AdminLogin" asp-route-returnUrl="@Model.ReturnUrl">Connexion administrateur</a></p>
                 </div>
             </form>
