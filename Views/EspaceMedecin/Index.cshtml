@@ -1,0 +1,115 @@
+@model MediBook.ViewModels.EspaceMedecinViewModel
+@{
+    ViewData["Title"] = "Espace médecin";
+}
+
+<section aria-labelledby="page-title">
+    <p class="eyebrow">Espace professionnel</p>
+    <div class="admin-page-heading">
+        <h1 id="page-title" class="admin-title">Espace médecin</h1>
+        <a class="secondary-action" asp-action="Profil">Modifier mon profil</a>
+    </div>
+    <p class="directory-intro">Gérez vos créneaux et traitez les demandes de rendez-vous qui vous sont destinées.</p>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <p class="success-message" role="status">@successMessage</p>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <p class="admin-alert" role="alert">@errorMessage</p>
+    }
+
+    <section class="form-page" aria-labelledby="availability-title">
+        <h2 id="availability-title">Ajouter un créneau disponible</h2>
+        <form asp-action="AjouterCreneau" method="post" class="appointment-form">
+            <div class="form-field">
+                <label for="DateHeure">Date et heure</label>
+                <input name="DateHeure" id="DateHeure" type="datetime-local" required />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="home-action">Publier le créneau</button>
+            </div>
+        </form>
+
+        <h3>Créneaux encore disponibles</h3>
+        @if (Model.Creneaux.Count == 0)
+        {
+            <p class="appointment-empty">Vous n'avez aucun créneau disponible à venir.</p>
+        }
+        else
+        {
+            <div class="appointment-list">
+                @foreach (var creneau in Model.Creneaux)
+                {
+                    <article class="appointment-card">
+                        <div>
+                            <p class="eyebrow">@creneau.DateHeure.ToString("dddd d MMMM yyyy à HH:mm", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</p>
+                            <p>Disponible pour réservation</p>
+                        </div>
+                        <form asp-action="SupprimerCreneau" method="post">
+                            <input type="hidden" name="id" value="@creneau.Id" />
+                            <button type="submit" class="danger-action">Supprimer</button>
+                        </form>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="appointments-title">
+        <h2 id="appointments-title">Mes rendez-vous</h2>
+        @if (Model.RendezVous.Count == 0)
+        {
+            <p class="appointment-empty">Vous n'avez pas encore de rendez-vous.</p>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="doctor-table admin-table">
+                    <thead>
+                        <tr><th>Date et heure</th><th>Patient</th><th>Statut</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.RendezVous)
+                        {
+                            <tr>
+                                <td>@item.DateHeure.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@(item.Patient.Email ?? "Compte patient")</td>
+                                <td>
+                                    <span class="appointment-status">@(item.Statut switch
+                                    {
+                                        WebApplication2.Models.StatutRendezVous.Planifie => "En attente",
+                                        WebApplication2.Models.StatutRendezVous.Confirme => "Confirmé",
+                                        WebApplication2.Models.StatutRendezVous.Annule => "Refusé",
+                                        WebApplication2.Models.StatutRendezVous.Termine => "Terminé",
+                                        _ => item.Statut.ToString()
+                                    })</span>
+                                </td>
+                                <td>
+                                    @if (item.Statut == WebApplication2.Models.StatutRendezVous.Planifie)
+                                    {
+                                        <div class="admin-row-actions">
+                                            <form asp-action="ChangerStatutRendezVous" method="post">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" name="statut" value="Confirme" class="small-action">Confirmer</button>
+                                            </form>
+                                            <form asp-action="ChangerStatutRendezVous" method="post">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" name="statut" value="Annule" class="danger-action">Refuser</button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span>—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</section>

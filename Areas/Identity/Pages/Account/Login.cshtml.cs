@@ -51,7 +51,9 @@ public class LoginModel(
             }
 
             var roles = await userManager.GetRolesAsync(user);
-            if (!roles.Contains("Admin") && !roles.Contains("Patient"))
+            if (!roles.Contains("Admin")
+                && !roles.Contains("Patient")
+                && !roles.Contains("Medecin"))
             {
                 var assignPatientResult = await userManager.AddToRoleAsync(user, "Patient");
                 if (!assignPatientResult.Succeeded)
@@ -69,10 +71,10 @@ public class LoginModel(
                 roles = await userManager.GetRolesAsync(user);
             }
 
-            if (!roles.Contains("Patient"))
+            if (!roles.Contains("Patient") && !roles.Contains("Medecin"))
             {
                 await signInManager.SignOutAsync();
-                ModelState.AddModelError(string.Empty, "Ce compte ne dispose pas d'un accès patient. Utilisez la connexion administrateur.");
+                ModelState.AddModelError(string.Empty, "Ce compte ne dispose pas d'un accès patient ou médecin. Utilisez la page de connexion correspondant à votre rôle.");
                 return Page();
             }
 
@@ -82,7 +84,7 @@ public class LoginModel(
                 return LocalRedirect(returnUrl);
             }
 
-            return LocalRedirect("/RendezVous");
+            return LocalRedirect(roles.Contains("Medecin") ? "/EspaceMedecin" : "/RendezVous");
         }
 
         if (result.RequiresTwoFactor)

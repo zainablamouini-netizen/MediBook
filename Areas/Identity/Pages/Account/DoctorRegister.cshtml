@@ -1,0 +1,69 @@
+@page
+@model MediBook.Areas.Identity.Pages.Account.DoctorRegisterModel
+@{
+    ViewData["Title"] = "Inscription médecin";
+}
+
+<section class="identity-page">
+    <p class="eyebrow">Espace professionnel</p>
+    <h1>Créer un compte médecin</h1>
+    <div class="identity-intro">
+        <img src="~/images/home-doctor.svg" asp-append-version="true" alt="" />
+        <p><strong>Un espace pensé pour votre pratique.</strong> <span>Publiez vos créneaux et gardez vos rendez-vous au même endroit.</span></p>
+    </div>
+    <div class="identity-form-row">
+        <div class="identity-form-column">
+            <form id="doctorRegisterForm" class="identity-card" method="post">
+                <h2>Inscription MediBook</h2>
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Prenom" class="form-control" autocomplete="given-name" />
+                    <label asp-for="Input.Prenom"></label>
+                    <span asp-validation-for="Input.Prenom" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Nom" class="form-control" autocomplete="family-name" />
+                    <label asp-for="Input.Nom"></label>
+                    <span asp-validation-for="Input.Nom" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Telephone" class="form-control" autocomplete="tel" />
+                    <label asp-for="Input.Telephone"></label>
+                    <span asp-validation-for="Input.Telephone" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Cabinet" class="form-control" autocomplete="organization" />
+                    <label asp-for="Input.Cabinet"></label>
+                    <span asp-validation-for="Input.Cabinet" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <select asp-for="Input.SpecialiteId" asp-items="Model.Specialites" class="form-control">
+                        <option value="0">Sélectionnez une spécialité</option>
+                    </select>
+                    <label asp-for="Input.SpecialiteId"></label>
+                    <span asp-validation-for="Input.SpecialiteId" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="nom@exemple.fr" />
+                    <label asp-for="Input.Email"></label>
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                    <label asp-for="Input.Password"></label>
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <label asp-for="Input.ConfirmPassword"></label>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                </div>
+                <button type="submit" class="identity-submit">Créer mon compte médecin</button>
+                <div class="identity-form-links">
+                    <p>Vous avez déjà un compte ? <a asp-page="./Login">Se connecter</a></p>
+                    <p>Votre profil apparaîtra dans l’annuaire. Les qualifications des médecins inscrits ne sont pas vérifiées.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

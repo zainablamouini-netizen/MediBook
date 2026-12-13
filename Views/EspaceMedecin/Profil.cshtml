@@ -1,0 +1,49 @@
+@model MediBook.ViewModels.MedecinProfileViewModel
+@{
+    ViewData["Title"] = "Mon profil médecin";
+}
+
+<section class="form-page" aria-labelledby="page-title">
+    <p class="eyebrow">Espace professionnel</p>
+    <div class="admin-page-heading">
+        <h1 id="page-title" class="admin-title">Mon profil médecin</h1>
+        <a class="secondary-action" asp-action="Index">Retour à mon espace</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <p class="success-message" role="status">@successMessage</p>
+    }
+
+    <form asp-action="Profil" method="post" class="appointment-form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <div class="form-field">
+            <label asp-for="Prenom"></label>
+            <input asp-for="Prenom" autocomplete="given-name" />
+            <span asp-validation-for="Prenom" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Nom"></label>
+            <input asp-for="Nom" autocomplete="family-name" />
+            <span asp-validation-for="Nom" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Telephone"></label>
+            <input asp-for="Telephone" autocomplete="tel" />
+            <span asp-validation-for="Telephone" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Cabinet"></label>
+            <input asp-for="Cabinet" autocomplete="organization" />
+            <span asp-validation-for="Cabinet" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="SpecialiteId"></label>
+            <select asp-for="SpecialiteId" asp-items="Model.Specialites"></select>
+            <span asp-validation-for="SpecialiteId" class="field-error"></span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="home-action">Enregistrer mon profil</button>
+        </div>
+    </form>
+</section>

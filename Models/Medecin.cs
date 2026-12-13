@@ -18,9 +18,15 @@ public class Medecin
 
     public string? Cabinet { get; set; }
 
+    public string? UserId { get; set; }
+
+    public ApplicationUser? User { get; set; }
+
     public int SpecialiteId { get; set; }
 
     public Specialite Specialite { get; set; } = null!;
 
     public List<RendezVous> RendezVous { get; set; } = new();
+
+    public List<CreneauMedecin> Creneaux { get; set; } = new();
 }

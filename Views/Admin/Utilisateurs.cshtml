@@ -36,6 +36,7 @@
                                 <input type="hidden" name="id" value="@user.Id" />
                                 <select name="role" aria-label="Nouveau rôle de @user.Email">
                                     <option value="Patient" selected="@(user.Role == "Patient")">Patient</option>
+                                    <option value="Medecin" selected="@(user.Role == "Médecin")">Médecin</option>
                                     <option value="Admin" selected="@(user.Role == "Admin")">Admin</option>
                                 </select>
                                 <button type="submit" class="small-action">Enregistrer</button>

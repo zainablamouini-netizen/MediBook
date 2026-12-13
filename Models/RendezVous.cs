@@ -15,6 +15,10 @@ public class RendezVous
 
     public Medecin Medecin { get; set; } = null!;
 
+    public int? CreneauId { get; set; }
+
+    public CreneauMedecin? Creneau { get; set; }
+
     public DateTime DateHeure { get; set; }
 
     public string? Motif { get; set; }

@@ -14,7 +14,7 @@
         <div>
             <p class="eyebrow">L’annuaire MediBook</p>
             <h1 id="page-title">Trouver un médecin</h1>
-            <p class="directory-intro">Recherchez par nom, spécialité ou ville. Les fiches présentées sont des exemples fictifs.</p>
+            <p class="directory-intro">Recherchez par nom, spécialité ou cabinet. Les profils inscrits ne sont pas vérifiés.</p>
         </div>
         <div class="total-count" aria-label="Nombre de médecins">
             <strong>@doctors.Count</strong>
@@ -40,70 +40,52 @@
         <p class="result-count" id="result-count" aria-live="polite">@doctors.Count résultat@(doctors.Count > 1 ? "s" : "")</p>
     </section>
 
-    <div class="table-scroll">
-        <table class="doctor-table">
-            <thead>
-                <tr>
-                    <th scope="col">Médecin</th>
-                    <th scope="col">Spécialité</th>
-                    <th scope="col">Cabinet</th>
-                    <th scope="col">Rendez-vous</th>
-                </tr>
-            </thead>
-            <tbody id="doctor-list">
-                @if (doctors.Count == 0)
-                {
-                    <tr class="empty-row">
-                        <td colspan="4">
-                            <div class="empty-state">
-                                <strong>Aucun médecin pour le moment</strong>
-                                <span>Les praticiens apparaîtront ici une fois enregistrés.</span>
-                            </div>
-                        </td>
-                    </tr>
-                }
-                else
-                {
-                    @foreach (var medecin in doctors)
-                    {
-                        var initials = new string(new[] { medecin.Prenom, medecin.Nom }
-                            .Where(nom => !string.IsNullOrWhiteSpace(nom))
-                            .Select(nom => char.ToUpperInvariant(nom.Trim()[0]))
-                            .ToArray());
-                        var searchText = $"{medecin.Nom} {medecin.Prenom} {medecin.Specialite.Libelle} {medecin.Cabinet}";
-                        <tr data-doctor-row data-search="@searchText" data-specialty="@medecin.Specialite.Libelle">
-                            <td>
-                                <div class="doctor-name">
-                                    <span class="doctor-initials" aria-hidden="true">@initials</span>
-                                    <span>
-                                        <strong>Dr @medecin.Prenom @medecin.Nom</strong>
-                                        @if (!string.IsNullOrWhiteSpace(medecin.Telephone))
-                                        {
-                                            <small>@medecin.Telephone</small>
-                                        }
-                                    </span>
-                                </div>
-                            </td>
-                            <td><span class="specialty-tag">@medecin.Specialite.Libelle</span></td>
-                            <td class="cabinet-name">@(string.IsNullOrWhiteSpace(medecin.Cabinet) ? "Non précisé" : medecin.Cabinet)</td>
-                            <td>
-                                <a class="appointment-link" asp-controller="RendezVous" asp-action="Create" asp-route-medecinId="@medecin.Id">
-                                    Prendre rendez-vous <span aria-hidden="true">&#8594;</span>
-                                </a>
-                            </td>
-                        </tr>
-                    }
-                    <tr class="empty-row" id="no-results" hidden>
-                        <td colspan="4">
-                            <div class="empty-state">
-                                <strong>Aucun résultat</strong>
-                                <span>Modifiez votre recherche ou choisissez une autre spécialité.</span>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <div class="doctor-grid" id="doctor-list">
+        @if (doctors.Count == 0)
+        {
+            <div class="directory-empty">
+                <img src="~/images/home-doctor.svg" asp-append-version="true" alt="" />
+                <strong>Aucun médecin pour le moment</strong>
+                <span>Les profils apparaîtront ici lorsqu’ils seront ajoutés.</span>
+            </div>
+        }
+        else
+        {
+            @foreach (var medecin in doctors)
+            {
+                var searchText = $"{medecin.Nom} {medecin.Prenom} {medecin.Specialite.Libelle} {medecin.Cabinet}";
+                var portraitNumber = ((medecin.Id - 1) % 4) + 1;
+                var portraitPath = $"~/images/doctor-avatar-{portraitNumber}.svg";
+                <article class="doctor-card" data-doctor-row data-search="@searchText" data-specialty="@medecin.Specialite.Libelle">
+                    <div class="doctor-card-portrait">
+                        <img src="@Url.Content(portraitPath)" asp-append-version="true" alt="" aria-hidden="true" />
+                        <span class="specialty-tag">@medecin.Specialite.Libelle</span>
+                    </div>
+                    <div class="doctor-card-content">
+                        <p class="doctor-card-kicker">Votre praticien</p>
+                        <h2>Dr @medecin.Prenom @medecin.Nom</h2>
+                        <p class="doctor-card-location">
+                            <span class="doctor-location-dot" aria-hidden="true"></span>
+                            @(string.IsNullOrWhiteSpace(medecin.Cabinet) ? "Cabinet non précisé" : medecin.Cabinet)
+                        </p>
+                        @if (!string.IsNullOrWhiteSpace(medecin.Telephone))
+                        {
+                            <a class="doctor-card-phone" href="tel:@medecin.Telephone">@medecin.Telephone</a>
+                        }
+                    </div>
+                    <div class="doctor-card-footer">
+                        <a class="appointment-link" asp-controller="RendezVous" asp-action="Create" asp-route-medecinId="@medecin.Id">
+                            Voir les créneaux <span aria-hidden="true">&#8594;</span>
+                        </a>
+                    </div>
+                </article>
+            }
+            <div class="directory-empty directory-no-results" id="no-results" hidden role="status">
+                <img src="~/images/home-doctor.svg" asp-append-version="true" alt="" />
+                <strong>Aucun résultat pour cette recherche</strong>
+                <span>Essayez un autre nom ou une autre spécialité.</span>
+            </div>
+        }
     </div>
 </section>
 
